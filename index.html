@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MathQuest – Class VI NCERT Mathematics Quiz</title>
+  <meta name="description" content="Interactive Class VI NCERT Mathematics Quiz Platform with chapter-wise practice, instant feedback, visual geometry questions, and student progress tracking.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Master Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Chart.js CDN for Student Progress Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Confetti Canvas overlay -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="brand-wrapper" onclick="switchSection('home')">
+      <div class="brand-logo-icon">Math</div>
+      <div>
+        <span class="brand-title">MathQuest</span>
+        <span class="brand-subtitle">Class VI NCERT Mathematics</span>
+      </div>
+    </div>
+
+    <ul class="nav-menu">
+      <li><a class="nav-link active" data-section="home" onclick="switchSection('home')">🏠 Home & Setup</a></li>
+      <li><a class="nav-link" data-section="progress" onclick="switchSection('progress')">📊 Progress Tracker</a></li>
+      <li><a class="nav-link" data-section="teacher" onclick="switchSection('teacher')">👨‍🏫 Teacher Dashboard</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <button class="icon-btn" id="soundToggleBtn" onclick="toggleSound()" title="Toggle Sound Effects">🔊 Sound ON</button>
+      <button class="icon-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">🌙</button>
+    </div>
+  </header>
+
+  <!-- Main App Layout Container -->
+  <main class="main-container">
+
+    <!-- ================= SECTION: HOME & SETUP ================= -->
+    <section id="section-home" class="page-section active">
+      
+      <!-- Hero Banner -->
+      <div class="hero-banner">
+        <span class="hero-tag">NCERT Class VI Math Platform</span>
+        <h1 class="hero-title">Master Class 6 Mathematics with Fun Interactive Quizzes!</h1>
+        <p class="hero-desc">
+          Practise all 14 NCERT chapters — from Knowing Our Numbers to Mensuration, Algebra & Symmetry. Get instant step-by-step explanations and track your learning progress over time.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-emerald btn-lg" onclick="startQuiz(true)">⚡ Full Syllabus Quick Quiz (15 Qs)</button>
+          <button class="btn btn-secondary btn-lg" onclick="document.getElementById('quizSetupCard').scrollIntoView({behavior:'smooth'})">⚙️ Custom Topic Setup</button>
+        </div>
+      </div>
+
+      <!-- Dashboard Layout Grid -->
+      <div class="dashboard-grid">
+        
+        <!-- Left: Quiz Setup Form -->
+        <div class="card" id="quizSetupCard">
+          <h2 class="card-title">⚙️ Quiz Setup & Settings</h2>
+
+          <!-- Student Profile Name & Avatar -->
+          <div class="form-group">
+            <label class="form-label" for="studentNameInput">Student Name</label>
+            <input type="text" id="studentNameInput" class="form-input" placeholder="Enter your name..." value="Student">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Choose Avatar</label>
+            <div class="avatar-grid" id="avatarGrid">
+              <!-- Avatars generated dynamically -->
+            </div>
+          </div>
+
+          <!-- Select Chapter / Topic -->
+          <div class="form-group">
+            <label class="form-label">Select NCERT Chapter / Topic</label>
+            <div class="chapter-grid" id="chapterSelectGrid">
+              <!-- Chapters generated dynamically -->
+            </div>
+          </div>
+
+          <!-- Select Difficulty -->
+          <div class="form-group">
+            <label class="form-label">Select Difficulty Level</label>
+            <div class="chip-group" id="diffChipGroup">
+              <button class="chip-btn" onclick="selectDifficulty('easy')">🟢 Easy</button>
+              <button class="chip-btn" onclick="selectDifficulty('medium')">🟡 Medium</button>
+              <button class="chip-btn" onclick="selectDifficulty('hard')">🔴 Hard</button>
+              <button class="chip-btn active" onclick="selectDifficulty('mixed')">🌈 Mixed Difficulty</button>
+            </div>
+          </div>
+
+          <!-- Select Question Count -->
+          <div class="form-group">
+            <label class="form-label">Number of Questions</label>
+            <div class="chip-group" id="countChipGroup">
+              <button class="chip-btn" onclick="selectCount(5)">5 Qs</button>
+              <button class="chip-btn active" onclick="selectCount(10)">10 Qs</button>
+              <button class="chip-btn" onclick="selectCount(15)">15 Qs</button>
+              <button class="chip-btn" onclick="selectCount(20)">20 Qs</button>
+            </div>
+          </div>
+
+          <!-- Quiz Options: Practice Mode & Timer -->
+          <div class="form-group">
+            <div class="toggle-wrapper">
+              <div>
+                <strong>Instant Feedback Mode</strong>
+                <p style="font-size:0.8rem; color:var(--text-muted);">See step-by-step explanations immediately after choosing an answer</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" checked onchange="toggleInstantFeedback(this.checked)">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-wrapper">
+              <div>
+                <strong>Enable Quiz Timer</strong>
+                <p style="font-size:0.8rem; color:var(--text-muted);">Track time taken during the quiz</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" onchange="toggleTimer(this.checked)">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-lg" style="width:100%; margin-top:10px;" onclick="startQuiz(false)">
+            🚀 Start Customized Quiz
+          </button>
+        </div>
+
+        <!-- Right Sidebar: Quick Stats & Recent Attempts -->
+        <div>
+          <div class="card">
+            <h3 class="card-title">📜 Recent Quiz Attempts</h3>
+            <div id="recentActivityPreview">
+              <!-- Recent attempts populated dynamically -->
+            </div>
+            <button class="btn btn-secondary" style="width:100%; margin-top:14px; font-size:0.88rem;" onclick="switchSection('progress')">
+              View Detailed Analytics & History →
+            </button>
+          </div>
+
+          <div class="card" style="background:linear-gradient(135deg, var(--primary-light), var(--accent-emerald-light)); border:none;">
+            <h3 class="card-title" style="color:var(--primary);">🎯 NCERT Class 6 Topics</h3>
+            <ul style="padding-left:18px; font-size:0.88rem; color:var(--text-medium); line-height:1.8;">
+              <li>Knowing Our Numbers</li>
+              <li>Whole Numbers & Integers</li>
+              <li>Playing with Numbers (HCF/LCM)</li>
+              <li>Fractions & Decimals</li>
+              <li>Basic & Elementary Geometry</li>
+              <li>Mensuration (Perimeter & Area)</li>
+              <li>Algebra & Ratio-Proportion</li>
+              <li>Data Handling & Symmetry</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= SECTION: ACTIVE QUIZ VIEW ================= -->
+    <section id="section-quiz" class="page-section">
+      
+      <!-- Quiz Header with Progress & Timer -->
+      <div class="quiz-header">
+        <div class="quiz-progress-wrapper">
+          <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.92rem;">
+            <span id="questionCounterText">Question 1 of 10</span>
+            <span id="quizMetaTags"></span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="quizProgressBar"></div>
+          </div>
+        </div>
+
+        <span class="quiz-badge timer-badge" id="timerBadge" style="display:none;">
+          ⏱️ <span id="timerText">00:00</span>
+        </span>
+      </div>
+
+      <!-- Main Question Card -->
+      <div class="question-card">
+        
+        <!-- Question Text -->
+        <h2 class="question-text" id="questionText">Question content loading...</h2>
+
+        <!-- Visual Diagram Container (SVG rendering for geometry/data questions) -->
+        <div class="visual-container" id="visualContainer" style="display:none;">
+          <!-- SVG Diagram injected dynamically -->
+        </div>
+
+        <!-- Options Grid -->
+        <div class="options-grid" id="optionsGrid">
+          <!-- 4 Multiple choice option cards rendered dynamically -->
+        </div>
+
+        <!-- Instant Feedback Explanation Box -->
+        <div class="explanation-box" id="explanationBox" style="display:none;">
+          <!-- Step-by-step NCERT explanation injected dynamically -->
+        </div>
+
+        <!-- Quiz Navigation Controls -->
+        <div class="quiz-footer">
+          <button class="btn btn-secondary" id="prevBtn" onclick="prevQuestion()">⬅️ Previous</button>
+          
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-outline" id="flagBtn" onclick="toggleFlagCurrent()">🚩 Flag for Review</button>
+            <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Next Question ➡️</button>
+            <button class="btn btn-emerald" id="submitQuizBtn" onclick="confirmSubmitModal()">🏁 Submit Quiz</button>
+          </div>
+        </div>
+
+        <!-- Interactive Question Palette Grid -->
+        <div class="palette-grid" id="paletteGrid">
+          <!-- Question status numbers rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SECTION: RESULTS SCREEN ================= -->
+    <section id="section-results" class="page-section">
+      <div class="result-header">
+        <span class="result-badge" id="resultBadgeIcon">🌟</span>
+        <h1 class="result-title" id="resultTitle">Excellent Performance!</h1>
+        <p class="result-subtitle" id="resultSubtitle">Here is your complete performance report:</p>
+
+        <!-- Metric Summary Cards -->
+        <div class="metrics-row">
+          <div class="metric-card">
+            <div class="metric-val" id="resScore">9 / 10</div>
+            <div class="metric-lbl">Final Score</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val" id="resPct">90%</div>
+            <div class="metric-lbl">Percentage</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val" id="resTime">2m 15s</div>
+            <div class="metric-lbl">Time Taken</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val" id="resBreakdown">9 Correct, 1 Incorrect</div>
+            <div class="metric-lbl">Accuracy Breakdown</div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-bottom:24px;">
+          <button class="btn btn-primary btn-lg" onclick="renderReviewAnswers('all')">🔍 Review Answers & Explanations</button>
+          <button class="btn btn-secondary btn-lg" onclick="startQuiz(false)">🔄 Retake This Quiz</button>
+          <button class="btn btn-outline btn-lg" onclick="switchSection('home')">🏠 Back to Dashboard</button>
+        </div>
+      </div>
+
+      <!-- Chapter-Wise Performance Analysis Card -->
+      <div class="card">
+        <h2 class="card-title">📊 Chapter-Wise Performance Analysis</h2>
+        <div id="chapterAnalysisContainer">
+          <!-- Chapter bars rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SECTION: REVIEW ANSWERS ================= -->
+    <section id="section-review" class="page-section">
+      <div class="card" style="margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h2 class="card-title" style="margin-bottom:4px;">🔍 Answer Review & Explanations</h2>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Review each question, your response, correct answer, and detailed step-by-step solution.</p>
+          </div>
+          
+          <!-- Review Filters -->
+          <div class="chip-group">
+            <button class="chip-btn active" onclick="renderReviewAnswers('all')">All Questions</button>
+            <button class="chip-btn" onclick="renderReviewAnswers('correct')">✅ Correct</button>
+            <button class="chip-btn" onclick="renderReviewAnswers('incorrect')">❌ Incorrect</button>
+            <button class="chip-btn" onclick="renderReviewAnswers('unanswered')">⚠️ Unanswered</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="reviewQuestionsList">
+        <!-- Review question cards rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- ================= SECTION: STUDENT PROGRESS TRACKER ================= -->
+    <section id="section-progress" class="page-section">
+      
+      <!-- Key Statistics Row -->
+      <div class="metrics-row">
+        <div class="metric-card">
+          <div class="metric-val" id="progBestScore">0%</div>
+          <div class="metric-lbl">Best Score</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" id="progAvgScore">0%</div>
+          <div class="metric-lbl">Average Accuracy</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" id="progTotalAttempts">0</div>
+          <div class="metric-lbl">Quizzes Attempted</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" id="progTotalSolved">0</div>
+          <div class="metric-lbl">Questions Solved</div>
+        </div>
+      </div>
+
+      <!-- Performance Improvement Trend Chart -->
+      <div class="card">
+        <h2 class="card-title">📈 Score Improvement Over Time</h2>
+        <canvas id="scoreTrendChart" style="max-height:300px; width:100%;"></canvas>
+      </div>
+
+      <!-- Past Quiz Attempts Log -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <h2 class="card-title" style="margin-bottom:0;">📜 Previous Quiz Attempts History</h2>
+          <button class="btn btn-secondary" onclick="resetProgressData()" style="font-size:0.85rem;">🗑️ Reset History</button>
+        </div>
+
+        <div id="historyListContainer">
+          <!-- History table rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SECTION: TEACHER DASHBOARD ================= -->
+    <section id="section-teacher" class="page-section">
+      
+      <div class="card">
+        <h2 class="card-title">👨‍🏫 Teacher Command Dashboard</h2>
+        <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:20px;">
+          Inspect NCERT question repository, verify answer keys & explanations, view aggregate student stats, or add custom questions.
+        </p>
+
+        <!-- Filters -->
+        <div style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:20px;">
+          <div style="flex:1; min-width:200px;">
+            <label class="form-label">Filter by NCERT Chapter</label>
+            <select id="teacherChapFilter" class="form-select" onchange="renderTeacherDashboard()">
+              <option value="all">All 14 Chapters</option>
+            </select>
+          </div>
+          <div style="flex:1; min-width:180px;">
+            <label class="form-label">Filter by Difficulty</label>
+            <select id="teacherDiffFilter" class="form-select" onchange="renderTeacherDashboard()">
+              <option value="all">All Difficulties</option>
+              <option value="easy">🟢 Easy</option>
+              <option value="medium">🟡 Medium</option>
+              <option value="hard">🔴 Hard</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Custom Question Form -->
+      <div class="card">
+        <h3 class="card-title">➕ Add Custom Question to Bank</h3>
+        <form onsubmit="handleAddCustomQuestion(event)">
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+            <div class="form-group">
+              <label class="form-label">NCERT Chapter</label>
+              <select id="customChap" class="form-select" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Difficulty</label>
+              <select id="customDiff" class="form-select" required>
+                <option value="easy">Easy</option>
+                <option value="medium" selected>Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Question Text</label>
+            <input type="text" id="customQText" class="form-input" placeholder="e.g. Find the value of x in x + 10 = 25" required>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+            <div class="form-group">
+              <label class="form-label">Option A</label>
+              <input type="text" id="customOptA" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Option B</label>
+              <input type="text" id="customOptB" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Option C</label>
+              <input type="text" id="customOptC" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Option D</label>
+              <input type="text" id="customOptD" class="form-input" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Correct Option</label>
+            <select id="customCorrectIdx" class="form-select" required>
+              <option value="0">Option A</option>
+              <option value="1">Option B</option>
+              <option value="2">Option C</option>
+              <option value="3">Option D</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Step-by-Step Explanation</label>
+            <textarea id="customExpText" class="form-input" rows="3" placeholder="Provide step-by-step solution for students..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-emerald btn-lg">Save Question to Bank</button>
+        </form>
+      </div>
+
+      <!-- Question Bank Inspector List -->
+      <div class="card">
+        <h3 class="card-title">📖 Repository Questions & Solutions</h3>
+        <div id="teacherQuestionList">
+          <!-- Question items rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Submission Confirmation Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content">
+      <h3 id="modalTitle" style="font-size:1.3rem; margin-bottom:14px; color:var(--text-dark);">Confirm Action</h3>
+      <div id="modalBody" style="margin-bottom:20px; font-size:0.95rem; color:var(--text-medium);"></div>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-secondary" onclick="closeModal()">Continue Quiz</button>
+        <button class="btn btn-emerald" onclick="submitQuizFinal()">Submit Quiz Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
